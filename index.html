@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BURDUK TV OS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#19345b,#050914 65%);color:white;font-family:Arial,sans-serif;min-height:100vh;padding:35px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:35px}
+.logo{font-size:30px;font-weight:bold;letter-spacing:3px}
+.logo span{color:#40d9ff}
+#clock{font-size:22px}
+h1{font-size:34px;margin-bottom:8px}
+#weather{color:#9edfff;margin-bottom:28px}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.app{height:150px;border:1px solid #31547c;border-radius:20px;background:linear-gradient(145deg,#172d4b,#0b1425);display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:23px;cursor:pointer;transition:.25s;outline:none}
+.app b{font-size:42px;margin-bottom:10px}
+.app:focus,.app:hover{transform:scale(1.05);border:2px solid #40d9ff;box-shadow:0 0 25px #168dff}
+.fire{margin-top:30px;padding:25px;border-radius:20px;background:linear-gradient(#27192a,#080d19);text-align:center}
+.flame{font-size:55px;animation:flicker .7s infinite alternate}
+@keyframes flicker{to{transform:scale(1.15);filter:brightness(1.5)}}
+footer{margin-top:35px;color:#7790ae}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🐉 BURDUK <span>TV OS</span></div>
+<div id="clock"></div>
+</header>
+<h1>Добро пожаловать!</h1>
+<div id="weather">Погода в Чите загружается...</div>
+<div class="apps">
+<div class="app" tabindex="0" onclick="openApp('ZONA')"><b>🎬</b>ZONA</div>
+<div class="app" tabindex="0" onclick="openApp('YouTube')"><b>▶️</b>YouTube</div>
+<div class="app" tabindex="0" onclick="openApp('Интернет')"><b>🌐</b>Интернет</div>
+<div class="app" tabindex="0" onclick="openApp('Медиа')"><b>📁</b>Медиа</div>
+<div class="app" tabindex="0" onclick="openApp('Настройки')"><b>⚙️</b>Настройки</div>
+<div class="app" tabindex="0" onclick="openApp('Камин')"><b>🔥</b>Камин</div>
+</div>
+<div class="fire">
+<div class="flame">🔥</div>
+<div>УЮТНЫЙ КАМИН</div>
+</div>
+<footer>BURDUK TV OS · Ваш телевизор — ваши правила</footer>
+<script>
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+setInterval(tick,1000);tick();
+function openApp(name){
+if(name==='YouTube') location.href='https://www.youtube.com/tv';
+else if(name==='Интернет') location.href='https://www.google.com';
+else alert(name==='ZONA'?'Раздел ZONA. Для запуска нужен установленный сервис.':name==='Камин'?'Камин уже горит 🔥':name);
+}
+fetch('https://api.open-meteo.com/v1/forecast?latitude=52.03&longitude=113.50&current=temperature_2m')
+.then(r=>r.json()).then(d=>document.getElementById('weather').textContent='📍 Чита · '+Math.round(d.current.temperature_2m)+' °C')
+.catch(()=>document.getElementById('weather').textContent='📍 Чита · погода недоступна');
+document.addEventListener('keydown',e=>{
+if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='ArrowDown'||e.key==='ArrowUp'){
+let items=[...document.querySelectorAll('.app')],i=items.indexOf(document.activeElement);
+items[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:items.length-1))%items.length].focus();
+}
+});
+</script>
+</body>
+</html>
